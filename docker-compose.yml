@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    ports: ["4000:4000"]
+    environment:
+      MONGO_URI: mongodb://mongo:27017/collabboard
+      # For trying the app on your own computer only. Use a long random value anywhere else.
+      JWT_SECRET: ${JWT_SECRET:-change-me-before-deploying}
+      # Allows log in over plain http on localhost. Remove this line when you deploy with https.
+      COOKIE_SECURE: "false"
+    depends_on:
+      mongo: { condition: service_healthy }
+  mongo:
+    image: mongo:8
+    volumes: ["mongo-data:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      retries: 12
+volumes:
+  mongo-data:
